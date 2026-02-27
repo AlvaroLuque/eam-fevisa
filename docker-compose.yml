@@ -1,0 +1,20 @@
+version: '3.8'
+
+services:
+  eam:
+    build: .
+    container_name: eam-fevisa
+    ports:
+      - "3000:3000"
+    volumes:
+      - eam-data:/app/db
+      - eam-uploads:/app/uploads
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - DB_PATH=/app/db/eam.db
+    restart: unless-stopped
+
+volumes:
+  eam-data:
+  eam-uploads:

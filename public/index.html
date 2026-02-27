@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="EAM FEVISA">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#060a12">
+<title>EAM FEVISA</title>
+<link rel="manifest" href="data:application/json;base64,eyJuYW1lIjoiRUFNIEZFVklTQSIsInNob3J0X25hbWUiOiJFQU0iLCJzdGFydF91cmwiOiIvIiwiZGlzcGxheSI6InN0YW5kYWxvbmUiLCJiYWNrZ3JvdW5kX2NvbG9yIjoiIzA2MGExMiIsInRoZW1lX2NvbG9yIjoiIzA2MGExMiIsIm9yaWVudGF0aW9uIjoicG9ydHJhaXQiLCJpY29ucyI6W3sic3JjIjoiZGF0YTppbWFnZS9zdmcreG1sLCUzQ3N2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCA1MTIgNTEyJyUzRSUzQ3JlY3Qgd2lkdGg9JzUxMicgaGVpZ2h0PSc1MTInIHJ4PSc5MCcgZmlsbD0nJTIzNGY4YWZmJy8lM0UlM0N0ZXh0IHg9JzI1NicgeT0nMzIwJyBmb250LXNpemU9JzIwMCcgZm9udC1mYW1pbHk9J0FyaWFsJyBmb250LXdlaWdodD0nYm9sZCcgZmlsbD0nd2hpdGUnIHRleHQtYW5jaG9yPSdtaWRkbGUnJTNFRUFNJTNDL3RleHQlM0UlM0Mvc3ZnJTNFIiwic2l6ZXMiOiI1MTJ4NTEyIiwidHlwZSI6ImltYWdlL3N2Zyt4bWwiLCJwdXJwb3NlIjoiYW55IG1hc2thYmxlIn1dfQ==">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#060a12;--sf:#0c1322;--cd:#111b2e;--rs:#162038;--bd:#1c2a45;--tx:#e8edf5;--tm:#8899b4;--td:#4a5e80;--ac:#4f8aff;--gn:#2dd4a0;--or:#f59e42;--rd:#f0564a;--yw:#eab308;--pr:#a78bfa}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--tx);font-family:'Outfit',-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+::-webkit-scrollbar{width:0;height:0}
+input,select,textarea{font-family:inherit;outline:none;border:none;-webkit-appearance:none}
+a{color:inherit;text-decoration:none}
+@keyframes su{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ca{animation:su .3s ease both}
+.inp{width:100%;padding:11px 12px;border-radius:12px;background:var(--cd);border:1px solid var(--bd);color:var(--tx);font-size:13px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:11px 20px;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;border:none;text-align:center}
+.btn-p{background:linear-gradient(135deg,var(--ac),#6c5ce7);color:#fff}
+.btn-s{background:var(--rs);color:var(--tm);border:1px solid var(--bd)}
+.pill{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:10px;font-weight:700;letter-spacing:.4px}
+.spinner{width:22px;height:22px;border:2.5px solid var(--bd);border-top-color:var(--ac);border-radius:50%;animation:spin .6s linear infinite;display:inline-block}
+.card{padding:14px;border-radius:14px;background:var(--cd);border:1px solid var(--bd);margin-bottom:10px}
+.field{margin-bottom:14px}
+.field label{font-size:11px;font-weight:700;color:var(--td);text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:5px}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%234a5e80' viewBox='0 0 24 24'%3E%3Cpath d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+select option{background:var(--cd);color:var(--tx)}
+.dropzone{border:2px dashed var(--bd);border-radius:16px;padding:32px 20px;text-align:center;cursor:pointer;transition:all .2s}
+.dropzone.over{border-color:var(--ac);background:var(--ac)08}
+.toast{position:fixed;top:60px;left:50%;transform:translateX(-50%);padding:10px 20px;border-radius:12px;font-size:13px;font-weight:600;z-index:300;animation:su .3s ease;max-width:90%;text-align:center}
+.t-ok{background:#0a2e1a;color:var(--gn);border:1px solid #2dd4a040}
+.t-err{background:#2e0a0a;color:var(--rd);border:1px solid #f0564a40}
+.tabbar{position:fixed;bottom:0;left:0;right:0;background:var(--sf)ee;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:1px solid var(--bd)40;display:flex;justify-content:space-around;align-items:center;padding:6px 0 env(safe-area-inset-bottom,4px);z-index:100}
+.tab{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 10px;cursor:pointer}
+.tab-i{padding:4px 14px;border-radius:16px;transition:background .2s}
+.tab.on .tab-i{background:var(--ac)20}
+.tab span{font-size:10px;font-weight:500;color:var(--td)}
+.tab.on span{font-weight:700;color:var(--ac)}
+.fab{position:fixed;bottom:78px;right:16px;width:52px;height:52px;border-radius:16px;background:linear-gradient(135deg,var(--ac),#6c5ce7);box-shadow:0 4px 24px #4f8aff40;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:90}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const BASE=window.location.origin,A=BASE+'/api';
+
+async function api(p,o={}){
+  try{const h={'Content-Type':'application/json',...(o.headers||{})};delete o.headers;
+  const r=await fetch(A+p,{headers:h,...o});return await r.json()}
+  catch(e){return{error:e.message}}
+}
+async function uploadFile(f){
+  const fd=new FormData();fd.append('file',f);
+  try{const r=await fetch(A+'/upload',{method:'POST',body:fd});return await r.json()}
+  catch(e){return{error:e.message}}
+}
+
+const IC={
+home:`<path d="M3 9.5L12 3l9 6.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/>`,
+clip:`<path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 14h6M9 18h6"/>`,
+cpu:`<rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/>`,
+pkg:`<path d="M16.5 9.4l-9-5.19M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/><path d="M3.27 6.96L12 12.01l8.73-5.05M12 22.08V12"/>`,
+up:`<path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>`,
+more:`<circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/>`,
+left:`<path d="M15 18l-6-6 6-6"/>`,
+right:`<path d="M9 18l6-6-6-6"/>`,
+search:`<circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/>`,
+bell:`<path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0"/>`,
+plus:`<path d="M12 5v14M5 12h14"/>`,
+down:`<path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>`,
+file:`<path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/>`,
+wrn:`<path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z"/>`,
+zap:`<path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>`,
+alert:`<path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0zM12 9v4M12 17h.01"/>`,
+cal:`<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>`,
+users:`<path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/>`,
+chart:`<path d="M18 20V10M12 20V4M6 20v-6"/>`,
+set:`<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9c.26.604.852 1 1.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/>`,
+edit:`<path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/>`,
+save:`<path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/>`,
+};
+const ic=(n,s=20,c='currentColor')=>`<svg xmlns="http://www.w3.org/2000/svg" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[n]||''}</svg>`;
+
+// STATE
+const S={sc:'home',d:null,h:[],search:'',page:0};
+function nav(s,d=null){S.h.push({sc:S.sc,d:S.d,search:S.search,page:S.page});S.sc=s;S.d=d;S.search='';S.page=0;render()}
+function back(){if(S.h.length){const p=S.h.pop();Object.assign(S,{sc:p.sc,d:p.d,search:p.search||'',page:p.page||0});render()}}
+function tab(t){S.h=[];S.sc=t;S.d=null;S.search='';S.page=0;render()}
+function toast(m,ok=1){const d=document.createElement('div');d.className=`toast ${ok?'t-ok':'t-err'}`;d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),3500)}
+function pill(l,c){return`<span class="pill" style="background:${c}18;color:${c}"><span style="width:5px;height:5px;border-radius:50%;background:${c}"></span>${l}</span>`}
+
+// FIELD DEFS
+const F={
+  equip:[{l:'Equipo No',k:'equip_no'},{l:'Descripción',k:'eq_desc'},{l:'Sitio',k:'site_code'},{l:'Tipo',k:'type_code'},{l:'Departamento',k:'dept_code'},{l:'Ubicación',k:'location'},{l:'Fabricante',k:'asset_manuf_code'},{l:'Modelo',k:'asset_model'},{l:'No. Serie',k:'asset_serial_no'},{l:'Planeador',k:'plan_code'},{l:'Estado',k:'status_code'},{l:'Centro Costo',k:'cc'},{l:'Costo Adq.',k:'asset_orig_cost'},{l:'Catálogo',k:'catalog'},{l:'Clase',k:'class_code'},{l:'Equipo Padre',k:'parent_equip'}],
+  parts:[{l:'Parte No',k:'part_no'},{l:'Descripción',k:'pt_desc'},{l:'Sitio',k:'site_code'},{l:'UOM',k:'uom_code'},{l:'Tipo',k:'type_code'},{l:'Commodity',k:'comm_code'},{l:'Proveedor',k:'pri_vend'},{l:'Fabricante',k:'manuf_code'},{l:'No. Parte Fab.',k:'manuf_part_no'},{l:'Catálogo',k:'catalog'},{l:'Estado',k:'pt_status'},{l:'Costo Prom.',k:'avg_cost'},{l:'Último Costo',k:'last_cost'},{l:'Pto. Reorden',k:'reorder_pt'},{l:'Máximo',k:'max_qty'}],
+  pm:[{l:'PM No',k:'pm_no'},{l:'Descripción',k:'description'},{l:'Equipo',k:'equip_no'},{l:'Sitio',k:'site_code'},{l:'Departamento',k:'dept_code'},{l:'Planeador',k:'plan_code'},{l:'Catálogo',k:'catalog'},{l:'Ubicación',k:'location'},{l:'Centro Costo',k:'cc'},{l:'Prioridad',k:'priority'}],
+  wo:[{l:'OT No',k:'wo_no'},{l:'Descripción',k:'description'},{l:'Equipo',k:'equip_no'},{l:'Tipo',k:'wo_type'},{l:'Estado',k:'status'},{l:'Prioridad',k:'priority'},{l:'Asignado',k:'assignee'},{l:'Fecha Creación',k:'date_created'},{l:'Fecha Límite',k:'date_due'},{l:'Hrs Est.',k:'est_labor_hrs'},{l:'Costo Est.',k:'est_cost'},{l:'PM No',k:'pm_no'}],
+  sr:[{l:'SR No',k:'sr_no'},{l:'Descripción',k:'description'},{l:'Equipo',k:'equip_no'},{l:'Estado',k:'status'},{l:'Prioridad',k:'priority'},{l:'Solicitante',k:'requested_by'},{l:'Fecha',k:'date_created'}],
+  emp:[{l:'No. Empleado',k:'emp_no'},{l:'Nombre',k:'first_name'},{l:'Apellido',k:'last_name'},{l:'Email',k:'email'},{l:'Departamento',k:'dept_code'},{l:'Oficio',k:'craft_code'},{l:'Cuadrilla',k:'crew_code'},{l:'Turno',k:'shift_code'},{l:'Ciudad',k:'city'}],
+  dept:[{l:'Código',k:'dept_code'},{l:'Descripción',k:'description'}],
+  usr:[{l:'User ID',k:'user_id'},{l:'Nombre',k:'name'},{l:'Emp No',k:'emp_no'},{l:'Idioma',k:'lang_code'}],
+};
+
+// ── TOPBAR ──
+function topbar(t,back_){
+  return`<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:var(--sf);border-bottom:1px solid var(--bd)40;position:sticky;top:0;z-index:50">
+  <div style="display:flex;align-items:center;gap:4px">
+  ${back_?`<div onclick="back()" style="padding:8px;cursor:pointer">${ic('left',20,'var(--ac)')}</div><span style="font-size:15px;font-weight:700">${t}</span>`:`
+  <div style="display:flex;align-items:center;gap:8px;padding-left:8px">
+    <div style="width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--ac),#6c5ce7);display:flex;align-items:center;justify-content:center">${ic('wrn',14,'#fff')}</div>
+    <span style="font-size:15px;font-weight:800;letter-spacing:-.3px">EAM</span>
+    <span style="font-size:9px;padding:2px 5px;border-radius:4px;background:var(--ac)20;color:var(--ac);font-weight:700">FEVISA</span>
+  </div>`}
+  </div>
+  <div style="padding:8px;cursor:pointer">${ic('bell',19,'var(--tm)')}</div>
+  </div>`;
+}
+
+function tabs_(){
+  const s=S.sc,at=['home'].includes(s)?'home':['equip','equip-d'].includes(s)?'equip':['parts','parts-d'].includes(s)?'parts':['upload'].includes(s)?'upload':'more';
+  return`<div class="tabbar">${[
+    {id:'home',l:'Inicio',i:'home'},{id:'equip',l:'Equipos',i:'cpu'},{id:'upload',l:'Cargar',i:'up'},{id:'parts',l:'Partes',i:'pkg'},{id:'more',l:'Más',i:'more'}
+  ].map(t=>`<div class="tab ${at===t.id?'on':''}" onclick="tab('${t.id}')"><div class="tab-i">${ic(t.i,20,at===t.id?'var(--ac)':'var(--td)')}</div><span>${t.l}</span></div>`).join('')}</div>`;
+}
+
+// ── HOME ──
+async function scHome(){
+  const d=await api('/dashboard');
+  if(d.error)return`<div style="padding:40px 20px;text-align:center"><p style="color:var(--rd);font-weight:600">Sin conexión al servidor</p><p style="font-size:12px;color:var(--td);margin:8px 0 16px">${d.error}</p><div onclick="render()" class="btn btn-p">Reintentar</div></div>`;
+  const eq=d.equipment||{},pt=d.parts||{},pm=d.pm||{},em=d.employees||{},wo=d.workOrders||{},dp=d.departments||{};
+  return`
+  <div style="padding:0 20px 16px"><p style="font-size:12px;color:var(--td)">Enterprise Asset Management</p><h1 style="font-size:22px;font-weight:800;letter-spacing:-.5px">FEVISA Mexicali</h1></div>
+  <div style="display:flex;gap:10px;padding:0 20px;margin-bottom:20px;overflow-x:auto">
+  ${[{v:eq.total||0,l:'Equipos',c:'var(--ac)'},{v:pt.total||0,l:'Partes',c:'var(--gn)'},{v:pm.total||0,l:'PMs',c:'var(--pr)'},{v:wo.total||0,l:'OTs',c:'var(--or)'},{v:em.total||0,l:'Empleados',c:'var(--yw)'}].map(s=>`
+  <div style="min-width:96px;padding:14px;border-radius:16px;background:var(--cd);border:1px solid var(--bd);flex-shrink:0">
+    <div style="font-size:10px;color:var(--td);font-weight:600;margin-bottom:4px">${s.l}</div>
+    <div style="font-size:22px;font-weight:800;color:${s.c}">${(s.v||0).toLocaleString()}</div>
+  </div>`).join('')}
+  </div>
+  <div style="padding:0 20px;margin-bottom:18px"><div style="font-size:14px;font-weight:700;margin-bottom:10px">Acciones Rápidas</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+  ${[{l:'Subir Plantilla',i:'up',c:'var(--ac)',a:"tab('upload')"},{l:'Nueva OT',i:'clip',c:'var(--or)',a:"nav('wo-new')"},{l:'Solicitud',i:'zap',c:'var(--rd)',a:"nav('sr-new')"},{l:'Exportar',i:'down',c:'var(--gn)',a:"nav('export')"}].map(a=>`
+  <div onclick="${a.a}" style="padding:14px;border-radius:14px;background:var(--cd);border:1px solid var(--bd);display:flex;align-items:center;gap:10px;cursor:pointer">
+    <div style="width:36px;height:36px;border-radius:10px;background:${a.c}15;display:flex;align-items:center;justify-content:center;flex-shrink:0">${ic(a.i,16,a.c)}</div>
+    <span style="font-size:12px;font-weight:600">${a.l}</span>
+  </div>`).join('')}
+  </div></div>
+  <div style="padding:0 20px;margin-bottom:18px"><div style="font-size:14px;font-weight:700;margin-bottom:10px">Módulos</div>
+  ${[{l:'Equipos',n:eq.total,i:'cpu',c:'var(--ac)',t:'equip'},{l:'Partes MRO',n:pt.total,i:'pkg',c:'var(--gn)',t:'parts'},{l:'PM Templates',n:pm.total,i:'cal',c:'var(--pr)',t:'pm'},{l:'Órdenes de Trabajo',n:wo.total,i:'clip',c:'var(--or)',t:'wo'},{l:'Empleados',n:em.total,i:'users',c:'var(--yw)',t:'emp'},{l:'Departamentos',n:dp.total,i:'file',c:'var(--tm)',t:'dept'},{l:'Usuarios',n:d.users?.total,i:'set',c:'var(--td)',t:'usr'}].map(m=>`
+  <div onclick="nav('${m.t}')" class="card" style="display:flex;align-items:center;gap:12px;cursor:pointer">
+    <div style="width:38px;height:38px;border-radius:10px;background:${m.c}15;display:flex;align-items:center;justify-content:center">${ic(m.i,18,m.c)}</div>
+    <div style="flex:1"><span style="font-size:13px;font-weight:600">${m.l}</span></div>
+    <span style="font-size:12px;color:var(--tm);font-weight:700">${(m.n||0).toLocaleString()}</span>
+    ${ic('right',16,'var(--td)')}
+  </div>`).join('')}
+  </div>
+  ${d.uploads?.length?`<div style="padding:0 20px 20px"><div style="font-size:14px;font-weight:700;margin-bottom:10px">Cargas Recientes</div>
+  ${d.uploads.map(u=>`<div class="card" style="padding:10px 14px">
+    <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:12px;font-weight:600">${u.filename||''}</span>${pill(u.status,u.status==='success'?'var(--gn)':'var(--yw)')}</div>
+    <div style="font-size:10px;color:var(--td);margin-top:3px">${u.module} · ${u.rows_inserted||0} registros</div>
+  </div>`).join('')}</div>`:''}`;
+}
+
+// ── LIST ──
+async function scList(mod,title,endpoint,cols,fabTo){
+  const lim=50,d=await api(`/${endpoint}?limit=${lim}&offset=${S.page*lim}${S.search?'&search='+encodeURIComponent(S.search):''}`);
+  if(d.error)return`<div style="padding:40px 20px;text-align:center;color:var(--td)">Error: ${d.error}</div>`;
+  return`
+  <div style="padding:0 20px 12px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <h2 style="font-size:20px;font-weight:800">${title}</h2>
+      <span style="font-size:12px;color:var(--tm)">${d.total.toLocaleString()}</span>
+    </div>
+    <div style="display:flex;gap:8px">
+      <div style="position:relative;flex:1">
+        <div style="position:absolute;left:12px;top:50%;transform:translateY(-50%);pointer-events:none">${ic('search',14,'var(--td)')}</div>
+        <input class="inp" style="padding-left:36px" placeholder="Buscar..." value="${S.search}" id="srch"
+          oninput="clearTimeout(window._t);window._t=setTimeout(()=>{S.search=this.value;S.page=0;render()},400)">
+      </div>
+      <a href="${A}/export/${mod}" class="btn btn-s" style="padding:10px 14px">${ic('down',14,'var(--tm)')}</a>
+    </div>
+  </div>
+  <div style="padding:0 20px">
+    ${!d.rows.length?`<div style="text-align:center;padding:40px;color:var(--td);font-size:13px">Sin registros${S.search?' para "'+S.search+'"':''}</div>`:''}
+    ${d.rows.map((r,i)=>{
+      const j=JSON.stringify(r).replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+      return`<div class="card ca" style="animation-delay:${Math.min(i,10)*30}ms;cursor:pointer" onclick='nav("${mod}-d",JSON.parse(decodeURIComponent("${encodeURIComponent(JSON.stringify(r))}")))'> 
+      <div style="font-size:14px;font-weight:700">${r[cols[0]]||'—'}</div>
+      ${cols[1]?`<div style="font-size:11px;color:var(--tm);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${r[cols[1]]||'—'}</div>`:''}
+      ${cols[2]&&r[cols[2]]?`<div style="margin-top:6px">${pill(r[cols[2]],'var(--ac)')}</div>`:''}
+    </div>`}).join('')}
+    ${d.total>lim?`<div style="display:flex;justify-content:center;gap:8px;padding:12px 0">
+      ${S.page>0?`<div onclick="S.page--;render()" class="btn btn-s">← Ant</div>`:''}
+      <span style="padding:10px;font-size:12px;color:var(--td)">Pág ${S.page+1}/${Math.ceil(d.total/lim)}</span>
+      ${(S.page+1)*lim<d.total?`<div onclick="S.page++;render()" class="btn btn-s">Sig →</div>`:''}
+    </div>`:''}
+  </div>
+  ${fabTo?`<div class="fab" onclick="nav('${fabTo}')">${ic('plus',24,'#fff')}</div>`:''}`;
+}
+
+// ── DETAIL ──
+function scDetail(title,d,fields){
+  if(!d)return'';
+  return`<div style="padding:0 20px">
+  <h2 style="font-size:20px;font-weight:800;margin-bottom:14px">${title}</h2>
+  ${fields.map(f=>`
+  <div style="padding:10px 14px;border-radius:12px;background:var(--cd);border:1px solid var(--bd);margin-bottom:8px;display:flex;justify-content:space-between;align-items:flex-start">
+    <span style="font-size:10px;font-weight:700;color:var(--td);text-transform:uppercase;letter-spacing:.5px;padding-top:2px;flex-shrink:0">${f.l}</span>
+    <span style="font-size:12px;font-weight:600;text-align:right;max-width:65%;word-break:break-all">${d[f.k]!=null&&d[f.k]!==''?d[f.k]:'—'}</span>
+  </div>`).join('')}
+  </div>`;
+}
+
+// ── UPLOAD ──
+function scUpload(){
+  return`<div style="padding:0 20px">
+  <h2 style="font-size:20px;font-weight:800;margin-bottom:4px">Cargar Plantilla</h2>
+  <p style="font-size:12px;color:var(--tm);margin-bottom:16px">Sube tus plantillas Excel de FEVISA. El sistema detecta hojas y columnas automáticamente.</p>
+  <div class="dropzone" id="dz" onclick="document.getElementById('fi').click()">
+    <input type="file" id="fi" accept=".xlsx,.xls,.csv" style="display:none" onchange="doUpload(this.files[0])">
+    <div style="margin-bottom:8px">${ic('up',36,'var(--ac)')}</div>
+    <div style="font-size:14px;font-weight:700">Seleccionar archivo</div>
+    <div style="font-size:11px;color:var(--td);margin-top:4px">.xlsx · .xls · .csv — Máx 50 MB</div>
+  </div>
+  <div id="ustat" style="margin-top:14px"></div>
+  <div style="margin-top:20px"><div style="font-size:13px;font-weight:700;margin-bottom:10px">Plantillas Soportadas</div>
+  ${[{n:'PLANTILLA_DE_EQUIPOS',h:'Equipment, EQ_BOM, EQ_UOM',c:'var(--ac)'},{n:'Plantilla_de_Partes',h:'Parts, PARTS_LOC, PARTS_VEND',c:'var(--gn)'},{n:'PMS_GENERAL',h:'prevent_maint, pm_instr',c:'var(--pr)'},{n:'Plantilla_de_empleados',h:'Hoja1 / Hoja2',c:'var(--or)'},{n:'DEPARTAMENTOS',h:'departamentos',c:'var(--yw)'},{n:'USUARIOS',h:'user, user_sec',c:'var(--tm)'}].map(t=>`<div class="card" style="padding:10px 14px"><div style="font-size:12px;font-weight:600;color:${t.c}">${t.n}</div><div style="font-size:10px;color:var(--td);margin-top:2px">${t.h}</div></div>`).join('')}
+  </div>
+  <div style="margin:16px 0 20px"><div style="font-size:13px;font-weight:700;margin-bottom:10px">Descargar Plantilla Vacía</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+  ${['equipment','parts','employees','workorders'].map(m=>`<a href="${A}/template/${m}" class="btn btn-s">${ic('down',12,'var(--tm)')} ${m}</a>`).join('')}
+  </div></div></div>`;
+}
+
+window.doUpload=async function(f){
+  if(!f)return;
+  const st=document.getElementById('ustat');
+  st.innerHTML=`<div class="card" style="display:flex;align-items:center;gap:10px"><div class="spinner"></div><div><div style="font-size:13px;font-weight:600">Procesando ${f.name}...</div><div style="font-size:11px;color:var(--td)">${(f.size/1024/1024).toFixed(1)} MB</div></div></div>`;
+  const r=await uploadFile(f);
+  if(r.error){st.innerHTML=`<div class="card" style="border-color:var(--rd)40"><div style="color:var(--rd);font-weight:600">${r.error}</div></div>`;return}
+  st.innerHTML=r.results.map(x=>`<div class="card" style="border-color:${x.status==='success'?'var(--gn)':x.status==='skipped'?'var(--td)':'var(--yw)'}40">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><span style="font-size:13px;font-weight:700">${x.sheet}</span>${pill(x.status,x.status==='success'?'var(--gn)':'var(--td)')}</div>
+    <div style="font-size:11px;color:var(--tm)">${x.module?x.module+' · ':''} ${x.inserted!=null?x.inserted.toLocaleString()+' insertados':''} ${x.errors?' · '+x.errors+' errores':''} ${x.reason||''}</div>
+  </div>`).join('');
+  toast('Archivo procesado correctamente');
+};
+
+// ── CREATE WO ──
+function scWONew(){
+  return`<div style="padding:0 20px">
+  <h2 style="font-size:20px;font-weight:800;margin-bottom:16px">Nueva Orden de Trabajo</h2>
+  <form onsubmit="return createWO(this)">
+    <div class="field"><label>Número OT *</label><input class="inp" name="wo_no" required placeholder="WO-2026-XXX"></div>
+    <div class="field"><label>Equipo No *</label><input class="inp" name="equip_no" required placeholder="Ej: M0001001"></div>
+    <div class="field"><label>Descripción *</label><textarea class="inp" name="description" rows="3" required></textarea></div>
+    <div class="field"><label>Tipo</label><select class="inp" name="wo_type"><option value="CM">Correctivo</option><option value="PM">Preventivo</option><option value="PD">Predictivo</option></select></div>
+    <div class="field"><label>Prioridad</label><select class="inp" name="priority"><option value="1">1-Crítica</option><option value="2">2-Alta</option><option value="3" selected>3-Media</option><option value="4">4-Baja</option></select></div>
+    <div class="field"><label>Asignado a (Emp No)</label><input class="inp" name="assignee" placeholder="3042"></div>
+    <div class="field"><label>Fecha Límite</label><input class="inp" name="date_due" type="date"></div>
+    <div class="field"><label>Horas Estimadas</label><input class="inp" name="est_labor_hrs" type="number" step="0.5"></div>
+    <div class="field"><label>Costo Estimado</label><input class="inp" name="est_cost" type="number" step="0.01"></div>
+    <div style="display:flex;gap:10px;margin:20px 0"><div onclick="back()" class="btn btn-s" style="flex:1">Cancelar</div><button type="submit" class="btn btn-p" style="flex:2">Crear OT</button></div>
+  </form></div>`;
+}
+window.createWO=async function(form){const fd=new FormData(form);const d=Object.fromEntries(fd);d.date_created=new Date().toISOString().slice(0,10);d.status='P';d.site_code='2001';const r=await api('/workorders',{method:'POST',body:JSON.stringify(d)});if(r.error){toast(r.error,0)}else{toast('OT '+d.wo_no+' creada');back()}return false};
+
+// ── CREATE SR ──
+function scSRNew(){
+  return`<div style="padding:0 20px">
+  <h2 style="font-size:20px;font-weight:800;margin-bottom:16px">Nueva Solicitud</h2>
+  <form onsubmit="return createSR(this)">
+    <div class="field"><label>Número SR *</label><input class="inp" name="sr_no" required placeholder="SR-2026-XXX"></div>
+    <div class="field"><label>Equipo No *</label><input class="inp" name="equip_no" required></div>
+    <div class="field"><label>Descripción *</label><textarea class="inp" name="description" rows="4" required></textarea></div>
+    <div class="field"><label>Prioridad</label><select class="inp" name="priority"><option value="1">1-Crítica</option><option value="2">2-Alta</option><option value="3" selected>3-Media</option><option value="4">4-Baja</option></select></div>
+    <div class="field"><label>Solicitante</label><input class="inp" name="requested_by"></div>
+    <div style="display:flex;gap:10px;margin:20px 0"><div onclick="back()" class="btn btn-s" style="flex:1">Cancelar</div><button type="submit" class="btn btn-p" style="flex:2">Enviar</button></div>
+  </form></div>`;
+}
+window.createSR=async function(form){const fd=new FormData(form);const d=Object.fromEntries(fd);d.date_created=new Date().toISOString().slice(0,10);d.status='O';d.site_code='2001';const r=await api('/service-requests',{method:'POST',body:JSON.stringify(d)});if(r.error){toast(r.error,0)}else{toast('Solicitud creada');back()}return false};
+
+// ── EXPORT ──
+function scExport(){
+  return`<div style="padding:0 20px"><h2 style="font-size:20px;font-weight:800;margin-bottom:16px">Exportar Datos</h2>
+  ${['equipment','parts','pm','employees','departments','users','workorders'].map(m=>`
+  <a href="${A}/export/${m}" class="card" style="display:flex;align-items:center;gap:12px;cursor:pointer">
+    <div style="width:38px;height:38px;border-radius:10px;background:var(--gn)15;display:flex;align-items:center;justify-content:center">${ic('down',18,'var(--gn)')}</div>
+    <span style="font-size:13px;font-weight:600;flex:1">${m}</span>
+    <span style="font-size:11px;color:var(--tm)">.xlsx</span>
+  </a>`).join('')}</div>`;
+}
+
+// ── MORE ──
+function scMore(){
+  return`<div style="padding:0 20px"><h2 style="font-size:20px;font-weight:800;margin-bottom:16px">Más Módulos</h2>
+  ${[{t:'Mantenimiento',items:[{l:'Órdenes de Trabajo',i:'clip',c:'var(--or)',a:'wo'},{l:'PM Templates',i:'cal',c:'var(--pr)',a:'pm'},{l:'Solicitudes',i:'zap',c:'var(--rd)',a:'sr'}]},
+  {t:'Administración',items:[{l:'Empleados',i:'users',c:'var(--yw)',a:'emp'},{l:'Departamentos',i:'file',c:'var(--tm)',a:'dept'},{l:'Usuarios',i:'set',c:'var(--td)',a:'usr'}]},
+  {t:'Herramientas',items:[{l:'Cargar Plantilla',i:'up',c:'var(--ac)',a:'upload'},{l:'Exportar Datos',i:'down',c:'var(--gn)',a:'export'}]}
+  ].map(s=>`<div style="margin-bottom:18px"><div style="font-size:10px;font-weight:700;color:var(--td);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px">${s.t}</div>
+  ${s.items.map(i=>`<div onclick="nav('${i.a}')" class="card" style="display:flex;align-items:center;gap:12px;cursor:pointer">
+    <div style="width:36px;height:36px;border-radius:10px;background:${i.c}15;display:flex;align-items:center;justify-content:center">${ic(i.i,16,i.c)}</div>
+    <span style="font-size:13px;font-weight:600;flex:1">${i.l}</span>${ic('right',16,'var(--td)')}</div>`).join('')}</div>`).join('')}</div>`;
+}
+
+// ══════════════════════════════════════
+// RENDER
+// ══════════════════════════════════════
+async function render(){
+  const s=S.sc;
+  const bk=['equip-d','parts-d','pm-d','wo-d','sr-d','emp-d','dept-d','usr-d','wo-new','sr-new','upload','export','pm','wo','sr','emp','dept','usr'];
+  const ti={'equip-d':'Equipo','parts-d':'Parte','pm-d':'PM Template','wo-d':'Orden Trabajo','sr-d':'Solicitud','emp-d':'Empleado','dept-d':'Departamento','usr-d':'Usuario','wo-new':'Nueva OT','sr-new':'Nueva Solicitud','upload':'Cargar Datos','export':'Exportar','equip':'Equipos','parts':'Partes','pm':'PM Templates','wo':'Órdenes Trabajo','sr':'Solicitudes','emp':'Empleados','dept':'Departamentos','usr':'Usuarios'};
+  const hb=bk.includes(s);
+
+  const el=document.getElementById('app');
+  el.innerHTML=topbar(ti[s]||'',hb)+`<div id="cnt" style="height:calc(100vh - 108px);overflow-y:auto;padding-top:14px;padding-bottom:70px;-webkit-overflow-scrolling:touch"><div style="display:flex;justify-content:center;padding:60px"><div class="spinner"></div></div></div>`+tabs_();
+
+  let c='';
+  switch(s){
+    case'home':c=await scHome();break;
+    case'equip':c=await scList('equip','Equipos','equipment',['equip_no','eq_desc','type_code']);break;
+    case'equip-d':c=scDetail(S.d?.equip_no||'',S.d,F.equip);break;
+    case'parts':c=await scList('parts','Partes MRO','parts',['part_no','pt_desc','type_code']);break;
+    case'parts-d':c=scDetail(S.d?.part_no||'',S.d,F.parts);break;
+    case'pm':c=await scList('pm','PM Templates','pm',['pm_no','description','equip_no']);break;
+    case'pm-d':c=scDetail(S.d?.pm_no||'',S.d,F.pm);break;
+    case'wo':c=await scList('wo','Órdenes de Trabajo','workorders',['wo_no','description','status'],'wo-new');break;
+    case'wo-d':c=scDetail(S.d?.wo_no||'',S.d,F.wo);break;
+    case'wo-new':c=scWONew();break;
+    case'sr':c=await scList('sr','Solicitudes','service-requests',['sr_no','description','status'],'sr-new');break;
+    case'sr-d':c=scDetail(S.d?.sr_no||'',S.d,F.sr);break;
+    case'sr-new':c=scSRNew();break;
+    case'emp':c=await scList('emp','Empleados','employees',['emp_no','first_name']);break;
+    case'emp-d':c=scDetail(S.d?.emp_no||'',S.d,F.emp);break;
+    case'dept':c=await scList('dept','Departamentos','departments',['dept_code','description']);break;
+    case'dept-d':c=scDetail(S.d?.dept_code||'',S.d,F.dept);break;
+    case'usr':c=await scList('usr','Usuarios','users',['user_id','name']);break;
+    case'usr-d':c=scDetail(S.d?.user_id||'',S.d,F.usr);break;
+    case'upload':c=scUpload();break;
+    case'export':c=scExport();break;
+    case'more':c=scMore();break;
+    default:c=await scHome();
+  }
+  document.getElementById('cnt').innerHTML=c;
+
+  // Dropzone events
+  if(s==='upload'){const dz=document.getElementById('dz');if(dz){
+    ['dragenter','dragover'].forEach(e=>dz.addEventListener(e,ev=>{ev.preventDefault();dz.classList.add('over')}));
+    ['dragleave','drop'].forEach(e=>dz.addEventListener(e,ev=>{ev.preventDefault();dz.classList.remove('over')}));
+    dz.addEventListener('drop',e=>{if(e.dataTransfer.files.length)doUpload(e.dataTransfer.files[0])});
+  }}
+  // Search cursor
+  const sr=document.getElementById('srch');
+  if(sr&&S.search){sr.focus();sr.setSelectionRange(S.search.length,S.search.length)}
+}
+
+// Service Worker
+if('serviceWorker'in navigator){const c=`self.addEventListener('install',()=>self.skipWaiting());self.addEventListener('activate',e=>e.waitUntil(clients.claim()));self.addEventListener('fetch',e=>e.respondWith(fetch(e.request).catch(()=>new Response('Offline',{status:503}))));`;navigator.serviceWorker.register(URL.createObjectURL(new Blob([c],{type:'application/javascript'}))).catch(()=>{})}
+
+// Install prompt
+let dp=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;const b=document.createElement('div');b.style.cssText='position:fixed;top:0;left:0;right:0;z-index:300;background:linear-gradient(135deg,var(--ac),#6c5ce7);color:#fff;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:600;animation:su .3s ease';b.innerHTML=`<span>Instalar EAM</span><div><button onclick="dp.prompt();dp.userChoice.then(()=>{dp=null;this.parentElement.parentElement.remove()})" style="background:#fff;color:#4f8aff;border:none;border-radius:8px;padding:6px 14px;font-size:12px;font-weight:700;cursor:pointer">Instalar</button><button onclick="this.parentElement.parentElement.remove()" style="background:none;color:#fff;border:none;font-size:16px;padding:4px 8px;cursor:pointer">✕</button></div>`;document.body.prepend(b)});
+
+render();
+</script>
+</body>
+</html>
