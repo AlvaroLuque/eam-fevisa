@@ -85,6 +85,10 @@ chart:`<path d="M18 20V10M12 20V4M6 20v-6"/>`,
 set:`<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9c.26.604.852 1 1.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/>`,
 edit:`<path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/>`,
 save:`<path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/>`,
+book:`<path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/>`,
+list:`<line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>`,
+tag:`<path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/>`,
+trash:`<polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6m5 0V4a1 1 0 011-1h2a1 1 0 011 1v2"/>`,
 };
 const ic=(n,s=20,c='currentColor')=>`<svg xmlns="http://www.w3.org/2000/svg" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[n]||''}</svg>`;
 
@@ -106,6 +110,19 @@ const F={
   emp:[{l:'No. Empleado',k:'emp_no'},{l:'Nombre',k:'first_name'},{l:'Apellido',k:'last_name'},{l:'Email',k:'email'},{l:'Departamento',k:'dept_code'},{l:'Oficio',k:'craft_code'},{l:'Cuadrilla',k:'crew_code'},{l:'Turno',k:'shift_code'},{l:'Ciudad',k:'city'}],
   dept:[{l:'Código',k:'dept_code'},{l:'Descripción',k:'description'}],
   usr:[{l:'User ID',k:'user_id'},{l:'Nombre',k:'name'},{l:'Emp No',k:'emp_no'},{l:'Idioma',k:'lang_code'}],
+  cc:[
+    {l:'No. Catálogo',k:'catalog_id'},{l:'Nombre del Proyecto',k:'name'},{l:'Cliente / Contrato',k:'client'},
+    {l:'Tipo de Proyecto',k:'project_type'},{l:'Tipo de Servicio',k:'service_type'},{l:'Planeador Responsable',k:'planner'},
+    {l:'Estado',k:'status'},{l:'Vigencia Inicio',k:'valid_from'},{l:'Vigencia Fin',k:'valid_to'},
+    {l:'Sitio',k:'site_code'},{l:'Moneda',k:'currency'},{l:'Descripción',k:'description'},
+    {l:'Alcance del Servicio',k:'scope'},{l:'Observaciones',k:'notes'},{l:'Creado por',k:'created_by'},
+  ],
+  ci:[
+    {l:'No. Partida',k:'item_no'},{l:'Descripción del Concepto',k:'description'},{l:'Tipo de Equipo',k:'equip_type'},
+    {l:'Tipo de Actividad',k:'activity_type'},{l:'Unidad de Medida',k:'unit'},{l:'Cantidad',k:'quantity'},
+    {l:'Precio Unitario',k:'unit_price'},{l:'Frecuencia',k:'frequency'},{l:'Horas MO',k:'labor_hrs'},
+    {l:'Incluye Materiales',k:'includes_materials'},{l:'Notas',k:'notes'},
+  ],
 };
 
 // ── TOPBAR ──
@@ -124,9 +141,9 @@ function topbar(t,back_){
 }
 
 function tabs_(){
-  const s=S.sc,at=['home'].includes(s)?'home':['equip','equip-d'].includes(s)?'equip':['parts','parts-d'].includes(s)?'parts':['upload'].includes(s)?'upload':'more';
+  const s=S.sc,at=['home'].includes(s)?'home':['equip','equip-d'].includes(s)?'equip':['parts','parts-d'].includes(s)?'parts':['cc','cc-d','cc-new','ci-new'].includes(s)?'cc':'more';
   return`<div class="tabbar">${[
-    {id:'home',l:'Inicio',i:'home'},{id:'equip',l:'Equipos',i:'cpu'},{id:'upload',l:'Cargar',i:'up'},{id:'parts',l:'Partes',i:'pkg'},{id:'more',l:'Más',i:'more'}
+    {id:'home',l:'Inicio',i:'home'},{id:'equip',l:'Equipos',i:'cpu'},{id:'cc',l:'Catálogos',i:'book'},{id:'parts',l:'Partes',i:'pkg'},{id:'more',l:'Más',i:'more'}
   ].map(t=>`<div class="tab ${at===t.id?'on':''}" onclick="tab('${t.id}')"><div class="tab-i">${ic(t.i,20,at===t.id?'var(--ac)':'var(--td)')}</div><span>${t.l}</span></div>`).join('')}</div>`;
 }
 
@@ -134,11 +151,11 @@ function tabs_(){
 async function scHome(){
   const d=await api('/dashboard');
   if(d.error)return`<div style="padding:40px 20px;text-align:center"><p style="color:var(--rd);font-weight:600">Sin conexión al servidor</p><p style="font-size:12px;color:var(--td);margin:8px 0 16px">${d.error}</p><div onclick="render()" class="btn btn-p">Reintentar</div></div>`;
-  const eq=d.equipment||{},pt=d.parts||{},pm=d.pm||{},em=d.employees||{},wo=d.workOrders||{},dp=d.departments||{};
+  const eq=d.equipment||{},pt=d.parts||{},pm=d.pm||{},em=d.employees||{},wo=d.workOrders||{},dp=d.departments||{},cc=d.conceptCatalogs||{};
   return`
   <div style="padding:0 20px 16px"><p style="font-size:12px;color:var(--td)">Enterprise Asset Management</p><h1 style="font-size:22px;font-weight:800;letter-spacing:-.5px">FEVISA Mexicali</h1></div>
   <div style="display:flex;gap:10px;padding:0 20px;margin-bottom:20px;overflow-x:auto">
-  ${[{v:eq.total||0,l:'Equipos',c:'var(--ac)'},{v:pt.total||0,l:'Partes',c:'var(--gn)'},{v:pm.total||0,l:'PMs',c:'var(--pr)'},{v:wo.total||0,l:'OTs',c:'var(--or)'},{v:em.total||0,l:'Empleados',c:'var(--yw)'}].map(s=>`
+  ${[{v:eq.total||0,l:'Equipos',c:'var(--ac)'},{v:pt.total||0,l:'Partes',c:'var(--gn)'},{v:pm.total||0,l:'PMs',c:'var(--pr)'},{v:wo.total||0,l:'OTs',c:'var(--or)'},{v:cc.total||0,l:'Catálogos',c:'var(--yw)'}].map(s=>`
   <div style="min-width:96px;padding:14px;border-radius:16px;background:var(--cd);border:1px solid var(--bd);flex-shrink:0">
     <div style="font-size:10px;color:var(--td);font-weight:600;margin-bottom:4px">${s.l}</div>
     <div style="font-size:22px;font-weight:800;color:${s.c}">${(s.v||0).toLocaleString()}</div>
@@ -146,14 +163,14 @@ async function scHome(){
   </div>
   <div style="padding:0 20px;margin-bottom:18px"><div style="font-size:14px;font-weight:700;margin-bottom:10px">Acciones Rápidas</div>
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-  ${[{l:'Subir Plantilla',i:'up',c:'var(--ac)',a:"tab('upload')"},{l:'Nueva OT',i:'clip',c:'var(--or)',a:"nav('wo-new')"},{l:'Solicitud',i:'zap',c:'var(--rd)',a:"nav('sr-new')"},{l:'Exportar',i:'down',c:'var(--gn)',a:"nav('export')"}].map(a=>`
+  ${[{l:'Nuevo Catálogo',i:'book',c:'var(--yw)',a:"nav('cc-new')"},{l:'Nueva OT',i:'clip',c:'var(--or)',a:"nav('wo-new')"},{l:'Solicitud',i:'zap',c:'var(--rd)',a:"nav('sr-new')"},{l:'Exportar',i:'down',c:'var(--gn)',a:"nav('export')"}].map(a=>`
   <div onclick="${a.a}" style="padding:14px;border-radius:14px;background:var(--cd);border:1px solid var(--bd);display:flex;align-items:center;gap:10px;cursor:pointer">
     <div style="width:36px;height:36px;border-radius:10px;background:${a.c}15;display:flex;align-items:center;justify-content:center;flex-shrink:0">${ic(a.i,16,a.c)}</div>
     <span style="font-size:12px;font-weight:600">${a.l}</span>
   </div>`).join('')}
   </div></div>
   <div style="padding:0 20px;margin-bottom:18px"><div style="font-size:14px;font-weight:700;margin-bottom:10px">Módulos</div>
-  ${[{l:'Equipos',n:eq.total,i:'cpu',c:'var(--ac)',t:'equip'},{l:'Partes MRO',n:pt.total,i:'pkg',c:'var(--gn)',t:'parts'},{l:'PM Templates',n:pm.total,i:'cal',c:'var(--pr)',t:'pm'},{l:'Órdenes de Trabajo',n:wo.total,i:'clip',c:'var(--or)',t:'wo'},{l:'Empleados',n:em.total,i:'users',c:'var(--yw)',t:'emp'},{l:'Departamentos',n:dp.total,i:'file',c:'var(--tm)',t:'dept'},{l:'Usuarios',n:d.users?.total,i:'set',c:'var(--td)',t:'usr'}].map(m=>`
+  ${[{l:'Catálogos de Conceptos',n:cc.total,i:'book',c:'var(--yw)',t:'cc'},{l:'Equipos',n:eq.total,i:'cpu',c:'var(--ac)',t:'equip'},{l:'Partes MRO',n:pt.total,i:'pkg',c:'var(--gn)',t:'parts'},{l:'PM Templates',n:pm.total,i:'cal',c:'var(--pr)',t:'pm'},{l:'Órdenes de Trabajo',n:wo.total,i:'clip',c:'var(--or)',t:'wo'},{l:'Empleados',n:em.total,i:'users',c:'var(--yw)',t:'emp'},{l:'Departamentos',n:dp.total,i:'file',c:'var(--tm)',t:'dept'},{l:'Usuarios',n:d.users?.total,i:'set',c:'var(--td)',t:'usr'}].map(m=>`
   <div onclick="nav('${m.t}')" class="card" style="display:flex;align-items:center;gap:12px;cursor:pointer">
     <div style="width:38px;height:38px;border-radius:10px;background:${m.c}15;display:flex;align-items:center;justify-content:center">${ic(m.i,18,m.c)}</div>
     <div style="flex:1"><span style="font-size:13px;font-weight:600">${m.l}</span></div>
@@ -302,6 +319,7 @@ function scMore(){
   return`<div style="padding:0 20px"><h2 style="font-size:20px;font-weight:800;margin-bottom:16px">Más Módulos</h2>
   ${[{t:'Mantenimiento',items:[{l:'Órdenes de Trabajo',i:'clip',c:'var(--or)',a:'wo'},{l:'PM Templates',i:'cal',c:'var(--pr)',a:'pm'},{l:'Solicitudes',i:'zap',c:'var(--rd)',a:'sr'}]},
   {t:'Administración',items:[{l:'Empleados',i:'users',c:'var(--yw)',a:'emp'},{l:'Departamentos',i:'file',c:'var(--tm)',a:'dept'},{l:'Usuarios',i:'set',c:'var(--td)',a:'usr'}]},
+  {t:'Catálogos',items:[{l:'Catálogos de Conceptos',i:'book',c:'var(--yw)',a:'cc'},{l:'Nuevo Catálogo',i:'plus',c:'var(--yw)',a:'cc-new'}]},
   {t:'Herramientas',items:[{l:'Cargar Plantilla',i:'up',c:'var(--ac)',a:'upload'},{l:'Exportar Datos',i:'down',c:'var(--gn)',a:'export'}]}
   ].map(s=>`<div style="margin-bottom:18px"><div style="font-size:10px;font-weight:700;color:var(--td);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px">${s.t}</div>
   ${s.items.map(i=>`<div onclick="nav('${i.a}')" class="card" style="display:flex;align-items:center;gap:12px;cursor:pointer">
@@ -310,12 +328,364 @@ function scMore(){
 }
 
 // ══════════════════════════════════════
+// CATÁLOGOS DE CONCEPTOS
+// ══════════════════════════════════════
+
+function ccStatusColor(s){
+  return s==='Activo'||s==='Vigente'?'var(--gn)':s==='Aprobado'?'var(--ac)':s==='Borrador'?'var(--tm)':s==='Inactivo'?'var(--rd)':'var(--or)';
+}
+function ccTypeColor(t){
+  return t==='PM'?'var(--pr)':t==='CM'?'var(--rd)':t==='PD'?'var(--or)':'var(--tm)';
+}
+function fmtMXN(v){return Number(v||0).toLocaleString('es-MX',{style:'currency',currency:'MXN',minimumFractionDigits:2});}
+function timeAgo(dt){
+  if(!dt)return'—';
+  const d=new Date(dt),n=new Date(),diff=Math.floor((n-d)/1000);
+  if(diff<60)return'hace un momento';if(diff<3600)return`hace ${Math.floor(diff/60)} min`;
+  if(diff<86400)return`hace ${Math.floor(diff/3600)} hrs`;
+  if(diff<2592000)return`hace ${Math.floor(diff/86400)} días`;
+  return d.toLocaleDateString('es-MX',{day:'2-digit',month:'short',year:'numeric'});
+}
+
+// ── CATALOG LIST ──
+async function scCatalogList(){
+  const lim=40;
+  const d=await api(`/concept-catalogs?limit=${lim}&offset=${S.page*lim}${S.search?'&search='+encodeURIComponent(S.search):''}`);
+  if(d.error)return`<div style="padding:40px 20px;text-align:center;color:var(--rd)">${d.error}</div>`;
+  return`
+  <div style="padding:0 16px 12px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <div>
+        <h2 style="font-size:20px;font-weight:800">Catálogos de Conceptos</h2>
+        <p style="font-size:11px;color:var(--td);margin-top:1px">${d.total} catálogo${d.total!==1?'s':''} registrado${d.total!==1?'s':''}</p>
+      </div>
+    </div>
+    <div style="position:relative;margin-bottom:12px">
+      <div style="position:absolute;left:12px;top:50%;transform:translateY(-50%);pointer-events:none">${ic('search',14,'var(--td)')}</div>
+      <input class="inp" style="padding-left:36px" placeholder="Buscar catálogo, cliente, descripción..." value="${S.search}" id="srch"
+        oninput="clearTimeout(window._t);window._t=setTimeout(()=>{S.search=this.value;S.page=0;render()},400)">
+    </div>
+  </div>
+  <div style="padding:0 16px">
+    ${!d.rows.length?`<div style="text-align:center;padding:60px 20px">
+      <div style="font-size:40px;margin-bottom:12px">📋</div>
+      <div style="font-size:14px;font-weight:700;color:var(--tm)">Sin catálogos${S.search?' para "'+S.search+'"':''}</div>
+      <div style="font-size:12px;color:var(--td);margin-top:6px">Crea tu primer catálogo de conceptos</div>
+    </div>`:''}
+    ${d.rows.map((r,i)=>{
+      const tot=(r.item_count||0);
+      const val=r.total_value||0;
+      const sc=ccStatusColor(r.status);
+      return`<div class="card ca" style="animation-delay:${Math.min(i,12)*25}ms;cursor:pointer;padding:0;overflow:hidden" onclick='nav("cc-d",JSON.parse(decodeURIComponent("${encodeURIComponent(JSON.stringify(r))}")))'>
+        <div style="padding:14px 14px 10px">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:6px">
+            <div style="font-size:10px;font-weight:700;color:var(--td);letter-spacing:.5px">${r.catalog_id||'—'}</div>
+            ${pill(r.status||'Borrador',sc)}
+          </div>
+          <div style="font-size:14px;font-weight:800;margin-bottom:4px;line-height:1.3">${r.name||'Sin nombre'}</div>
+          ${r.client?`<div style="font-size:11px;color:var(--tm);margin-bottom:6px">${ic('tag',11,'var(--td)')} ${r.client}</div>`:''}
+          ${r.description?`<div style="font-size:11px;color:var(--td);margin-bottom:8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.5">${r.description}</div>`:''}
+        </div>
+        <div style="display:flex;border-top:1px solid var(--bd);padding:8px 14px;gap:16px">
+          <div style="display:flex;align-items:center;gap:4px;flex:1">
+            ${ic('list',12,'var(--td)')}
+            <span style="font-size:11px;color:var(--tm);font-weight:600">${tot} concepto${tot!==1?'s':''}</span>
+          </div>
+          ${val>0?`<div style="font-size:11px;font-weight:700;color:var(--gn)">${fmtMXN(val)}</div>`:''}
+          <div style="font-size:10px;color:var(--td)">${timeAgo(r.updated_at)}</div>
+        </div>
+      </div>`;
+    }).join('')}
+    ${d.total>lim?`<div style="display:flex;justify-content:center;gap:8px;padding:12px 0">
+      ${S.page>0?`<div onclick="S.page--;render()" class="btn btn-s">← Ant</div>`:''}
+      <span style="padding:10px;font-size:12px;color:var(--td)">Pág ${S.page+1}/${Math.ceil(d.total/lim)}</span>
+      ${(S.page+1)*lim<d.total?`<div onclick="S.page++;render()" class="btn btn-s">Sig →</div>`:''}
+    </div>`:''}
+  </div>
+  <div class="fab" onclick="nav('cc-new')" title="Nuevo catálogo">${ic('plus',24,'#fff')}</div>`;
+}
+
+// ── CATALOG DASHBOARD (DETAIL) ──
+async function scCatalogDash(){
+  const cid=S.d?.catalog_id;
+  if(!cid)return'';
+  const d=await api(`/concept-catalogs/${encodeURIComponent(cid)}`);
+  if(d.error)return`<div style="padding:40px;text-align:center;color:var(--rd)">${d.error}</div>`;
+  const st=d.stats||{};
+  const sc=ccStatusColor(d.status);
+  const items=d.items||[];
+  const pmPct=st.item_count?Math.round((st.pm_count||0)/st.item_count*100):0;
+  const cmPct=st.item_count?Math.round((st.cm_count||0)/st.item_count*100):0;
+  const pdPct=st.item_count?Math.round((st.pd_count||0)/st.item_count*100):0;
+
+  return`
+  <!-- HEADER CARD -->
+  <div style="margin:0 16px 12px;padding:16px;border-radius:16px;background:linear-gradient(135deg,var(--ac)18,var(--pr)10);border:1px solid var(--ac)30">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px">
+      <div style="font-size:10px;font-weight:700;color:var(--ac);letter-spacing:.8px">${d.catalog_id}</div>
+      <div style="display:flex;gap:6px;align-items:center">
+        ${pill(d.status||'Borrador',sc)}
+        <div onclick="if(confirm('¿Eliminar este catálogo?'))deleteCatalog('${d.catalog_id}')" style="padding:4px 8px;cursor:pointer;border-radius:8px;background:var(--rd)15">${ic('trash',13,'var(--rd)')}</div>
+        <a href="${A}/export/concept-catalog/${encodeURIComponent(cid)}" style="padding:4px 8px;border-radius:8px;background:var(--gn)15;display:flex;align-items:center">${ic('down',13,'var(--gn)')}</a>
+      </div>
+    </div>
+    <div style="font-size:18px;font-weight:800;margin-bottom:4px;line-height:1.25">${d.name}</div>
+    ${d.client?`<div style="font-size:12px;color:var(--tm);display:flex;align-items:center;gap:4px">${ic('tag',12,'var(--td)')} ${d.client}</div>`:''}
+  </div>
+
+  <!-- KPI CARDS -->
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 16px 12px">
+    <div style="padding:14px;border-radius:14px;background:var(--cd);border:1px solid var(--bd)">
+      <div style="font-size:10px;color:var(--td);font-weight:700;margin-bottom:6px">CONCEPTOS</div>
+      <div style="font-size:26px;font-weight:800;color:var(--ac)">${st.item_count||0}</div>
+      <div style="font-size:10px;color:var(--td);margin-top:2px">${st.with_materials||0} con materiales</div>
+    </div>
+    <div style="padding:14px;border-radius:14px;background:var(--cd);border:1px solid var(--bd)">
+      <div style="font-size:10px;color:var(--td);font-weight:700;margin-bottom:6px">VALOR TOTAL</div>
+      <div style="font-size:16px;font-weight:800;color:var(--gn);line-height:1.2">${fmtMXN(st.total_value||0)}</div>
+      <div style="font-size:10px;color:var(--td);margin-top:2px">${d.currency||'MXN'}</div>
+    </div>
+    <div style="padding:14px;border-radius:14px;background:var(--cd);border:1px solid var(--bd)">
+      <div style="font-size:10px;color:var(--td);font-weight:700;margin-bottom:6px">HORAS MO TOTAL</div>
+      <div style="font-size:26px;font-weight:800;color:var(--or)">${Number(st.total_labor_hrs||0).toLocaleString('es-MX',{maximumFractionDigits:1})}</div>
+      <div style="font-size:10px;color:var(--td);margin-top:2px">horas de trabajo</div>
+    </div>
+    <div style="padding:14px;border-radius:14px;background:var(--cd);border:1px solid var(--bd)">
+      <div style="font-size:10px;color:var(--td);font-weight:700;margin-bottom:6px">DISTRIBUCIÓN</div>
+      ${st.item_count?`
+      <div style="font-size:11px;margin-top:2px">
+        ${pmPct?`<div style="display:flex;align-items:center;gap:6px;margin-bottom:3px"><div style="width:${pmPct}%;max-width:100%;height:5px;border-radius:3px;background:var(--pr)"></div><span style="font-size:10px;color:var(--pr);font-weight:700">PM ${pmPct}%</span></div>`:''}
+        ${cmPct?`<div style="display:flex;align-items:center;gap:6px;margin-bottom:3px"><div style="width:${cmPct}%;max-width:100%;height:5px;border-radius:3px;background:var(--rd)"></div><span style="font-size:10px;color:var(--rd);font-weight:700">CM ${cmPct}%</span></div>`:''}
+        ${pdPct?`<div style="display:flex;align-items:center;gap:6px"><div style="width:${pdPct}%;max-width:100%;height:5px;border-radius:3px;background:var(--or)"></div><span style="font-size:10px;color:var(--or);font-weight:700">PD ${pdPct}%</span></div>`:''}
+      </div>`:`<div style="font-size:11px;color:var(--td);margin-top:4px">Sin conceptos aún</div>`}
+    </div>
+  </div>
+
+  <!-- ATRIBUTOS DEL CATÁLOGO -->
+  <div style="margin:0 16px 12px">
+    <div style="font-size:10px;font-weight:700;color:var(--td);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px">Atributos del Catálogo</div>
+    <div style="border-radius:14px;background:var(--cd);border:1px solid var(--bd);overflow:hidden">
+    ${[
+      {l:'Tipo de Proyecto',v:d.project_type,i:'file'},{l:'Tipo de Servicio',v:d.service_type,i:'wrn'},
+      {l:'Planeador Responsable',v:d.planner,i:'users'},{l:'Sitio',v:d.site_code,i:'home'},
+      {l:'Vigencia Inicio',v:d.valid_from,i:'cal'},{l:'Vigencia Fin',v:d.valid_to,i:'cal'},
+      {l:'Moneda',v:d.currency,i:'tag'},{l:'Creado por',v:d.created_by,i:'users'},
+      {l:'Última Actualización',v:d.updated_at?timeAgo(d.updated_at):null,i:'cal'},
+    ].map((f,idx,arr)=>`
+      <div style="display:flex;align-items:center;gap:10px;padding:10px 14px;${idx<arr.length-1?'border-bottom:1px solid var(--bd)40':''}">
+        <div style="width:28px;height:28px;border-radius:8px;background:var(--rs);display:flex;align-items:center;justify-content:center;flex-shrink:0">${ic(f.i,12,'var(--td)')}</div>
+        <div style="flex:1">
+          <div style="font-size:9px;font-weight:700;color:var(--td);text-transform:uppercase;letter-spacing:.4px">${f.l}</div>
+          <div style="font-size:12px;font-weight:600;margin-top:1px">${f.v||'—'}</div>
+        </div>
+      </div>`).join('')}
+    </div>
+    ${d.description?`<div style="margin-top:8px;padding:12px 14px;border-radius:12px;background:var(--cd);border:1px solid var(--bd)">
+      <div style="font-size:9px;font-weight:700;color:var(--td);text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px">Descripción del Proyecto</div>
+      <div style="font-size:12px;color:var(--tx);line-height:1.6">${d.description}</div>
+    </div>`:''}
+    ${d.scope?`<div style="margin-top:8px;padding:12px 14px;border-radius:12px;background:var(--cd);border:1px solid var(--bd)">
+      <div style="font-size:9px;font-weight:700;color:var(--td);text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px">Alcance del Servicio</div>
+      <div style="font-size:12px;color:var(--tx);line-height:1.6">${d.scope}</div>
+    </div>`:''}
+    ${d.notes?`<div style="margin-top:8px;padding:12px 14px;border-radius:12px;background:var(--yw)0a;border:1px solid var(--yw)30">
+      <div style="font-size:9px;font-weight:700;color:var(--yw);text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px">Observaciones</div>
+      <div style="font-size:12px;color:var(--tx);line-height:1.6">${d.notes}</div>
+    </div>`:''}
+  </div>
+
+  <!-- CONCEPTOS LIST -->
+  <div style="margin:0 16px 80px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <div style="font-size:10px;font-weight:700;color:var(--td);text-transform:uppercase;letter-spacing:1px">Conceptos del Catálogo</div>
+      <div onclick="nav('ci-new',{catalog_id:'${d.catalog_id}'})" style="display:flex;align-items:center;gap:4px;padding:4px 10px;border-radius:8px;background:var(--ac)18;cursor:pointer">
+        ${ic('plus',12,'var(--ac)')}<span style="font-size:11px;font-weight:700;color:var(--ac)">Agregar</span>
+      </div>
+    </div>
+    ${!items.length?`<div style="text-align:center;padding:32px;border-radius:14px;background:var(--cd);border:2px dashed var(--bd)">
+      <div style="font-size:13px;font-weight:600;color:var(--tm)">Sin conceptos registrados</div>
+      <div style="font-size:11px;color:var(--td);margin-top:4px">Agrega el primer concepto de trabajo</div>
+    </div>`:''}
+    ${items.map((ci,i)=>{
+      const sub=(ci.quantity||0)*(ci.unit_price||0);
+      const tc=ccTypeColor(ci.activity_type);
+      return`<div class="card ca" style="animation-delay:${Math.min(i,15)*20}ms;padding:12px 14px;margin-bottom:8px">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px">
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+            ${ci.item_no?`<span style="font-size:10px;font-weight:700;color:var(--td);background:var(--rs);padding:2px 7px;border-radius:6px">${ci.item_no}</span>`:''}
+            ${pill(ci.activity_type||'—',tc)}
+            ${ci.frequency?`<span style="font-size:10px;color:var(--td)">${ci.frequency}</span>`:''}
+          </div>
+          <div onclick="deleteItem(${ci.item_id},'${d.catalog_id}')" style="padding:4px;cursor:pointer;opacity:.5">${ic('trash',12,'var(--rd)')}</div>
+        </div>
+        <div style="font-size:13px;font-weight:700;margin-bottom:8px;line-height:1.4">${ci.description}</div>
+        ${ci.equip_type?`<div style="font-size:11px;color:var(--tm);margin-bottom:6px">${ic('cpu',10,'var(--td)')} ${ci.equip_type}</div>`:''}
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <div style="text-align:center">
+            <div style="font-size:9px;color:var(--td);font-weight:700">CANT.</div>
+            <div style="font-size:13px;font-weight:700">${ci.quantity||0} ${ci.unit||''}</div>
+          </div>
+          <div style="text-align:center">
+            <div style="font-size:9px;color:var(--td);font-weight:700">P. UNIT.</div>
+            <div style="font-size:13px;font-weight:700;color:var(--tm)">${fmtMXN(ci.unit_price||0)}</div>
+          </div>
+          <div style="text-align:center">
+            <div style="font-size:9px;color:var(--td);font-weight:700">SUBTOTAL</div>
+            <div style="font-size:13px;font-weight:800;color:var(--gn)">${fmtMXN(sub)}</div>
+          </div>
+          ${ci.labor_hrs?`<div style="text-align:center">
+            <div style="font-size:9px;color:var(--td);font-weight:700">HRS MO</div>
+            <div style="font-size:13px;font-weight:700;color:var(--or)">${ci.labor_hrs}</div>
+          </div>`:''}
+          ${ci.includes_materials?`<div style="display:flex;align-items:flex-end">${pill('c/Materiales','var(--yw)')}</div>`:''}
+        </div>
+        ${ci.notes?`<div style="margin-top:8px;font-size:11px;color:var(--td);font-style:italic;border-top:1px solid var(--bd)40;padding-top:6px">${ci.notes}</div>`:''}
+      </div>`;
+    }).join('')}
+    ${items.length?`<div style="padding:14px;border-radius:12px;background:var(--ac)0d;border:1px solid var(--ac)25;display:flex;justify-content:space-between;align-items:center">
+      <span style="font-size:12px;font-weight:700;color:var(--tm)">TOTAL CATÁLOGO</span>
+      <span style="font-size:16px;font-weight:800;color:var(--gn)">${fmtMXN(st.total_value||0)}</span>
+    </div>`:''}
+  </div>
+  <div class="fab" onclick="nav('ci-new',{catalog_id:'${d.catalog_id}'})">${ic('plus',24,'#fff')}</div>`;
+}
+
+// ── CREATE CATALOG FORM ──
+function scCatalogNew(){
+  return`<div style="padding:0 16px 80px">
+  <h2 style="font-size:20px;font-weight:800;margin-bottom:4px">Nuevo Catálogo de Conceptos</h2>
+  <p style="font-size:12px;color:var(--tm);margin-bottom:16px">Completa todos los atributos para crear un catálogo profesional</p>
+  <form onsubmit="return createCatalog(this)">
+    <div style="font-size:10px;font-weight:700;color:var(--ac);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px">Identificación</div>
+    <div class="field"><label>No. Catálogo *</label><input class="inp" name="catalog_id" required placeholder="CAT-2026-001"></div>
+    <div class="field"><label>Nombre del Proyecto *</label><input class="inp" name="name" required placeholder="Mantenimiento Preventivo Torres EVAPCO"></div>
+    <div class="field"><label>Cliente / Contrato</label><input class="inp" name="client" placeholder="FEVISA — Contrato 2026"></div>
+    <div class="field"><label>Creado por</label><input class="inp" name="created_by" placeholder="Nombre del responsable"></div>
+
+    <div style="font-size:10px;font-weight:700;color:var(--ac);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;margin-top:20px">Clasificación</div>
+    <div class="field"><label>Tipo de Proyecto</label>
+      <select class="inp" name="project_type">
+        <option value="Interno">Interno</option><option value="Externo" selected>Externo</option><option value="Licitación">Licitación</option><option value="Contrato Marco">Contrato Marco</option>
+      </select>
+    </div>
+    <div class="field"><label>Tipo de Servicio</label>
+      <select class="inp" name="service_type">
+        <option value="Integral" selected>Integral</option><option value="Preventivo">Preventivo</option><option value="Correctivo">Correctivo</option><option value="Predictivo">Predictivo</option><option value="Inspección">Inspección</option>
+      </select>
+    </div>
+    <div class="field"><label>Estado</label>
+      <select class="inp" name="status">
+        <option value="Borrador" selected>Borrador</option><option value="Activo">Activo</option><option value="Aprobado">Aprobado</option><option value="Vigente">Vigente</option><option value="Inactivo">Inactivo</option>
+      </select>
+    </div>
+    <div class="field"><label>Moneda</label>
+      <select class="inp" name="currency"><option value="MXN" selected>MXN — Peso Mexicano</option><option value="USD">USD — Dólar</option></select>
+    </div>
+
+    <div style="font-size:10px;font-weight:700;color:var(--ac);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;margin-top:20px">Detalles Operativos</div>
+    <div class="field"><label>Planeador Responsable</label><input class="inp" name="planner" placeholder="Código o nombre del planeador"></div>
+    <div class="field"><label>Sitio</label><input class="inp" name="site_code" value="2001" placeholder="2001"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="field"><label>Vigencia Inicio</label><input class="inp" name="valid_from" type="date"></div>
+      <div class="field"><label>Vigencia Fin</label><input class="inp" name="valid_to" type="date"></div>
+    </div>
+
+    <div style="font-size:10px;font-weight:700;color:var(--ac);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;margin-top:20px">Descripción</div>
+    <div class="field"><label>Descripción del Proyecto *</label><textarea class="inp" name="description" rows="4" required placeholder="Descripción completa del proyecto o servicio a realizar..."></textarea></div>
+    <div class="field"><label>Alcance del Servicio</label><textarea class="inp" name="scope" rows="3" placeholder="Actividades incluidas, equipos a intervenir, condiciones..."></textarea></div>
+    <div class="field"><label>Observaciones Generales</label><textarea class="inp" name="notes" rows="2" placeholder="Condiciones especiales, exclusiones, notas..."></textarea></div>
+
+    <div style="display:flex;gap:10px;margin-top:20px">
+      <div onclick="back()" class="btn btn-s" style="flex:1">Cancelar</div>
+      <button type="submit" class="btn btn-p" style="flex:2">${ic('save',14,'#fff')} Crear Catálogo</button>
+    </div>
+  </form></div>`;
+}
+window.createCatalog=async function(form){
+  const fd=new FormData(form);const d=Object.fromEntries(fd);
+  const r=await api('/concept-catalogs',{method:'POST',body:JSON.stringify(d)});
+  if(r.error){toast(r.error,0)}else{toast('Catálogo '+d.catalog_id+' creado ✓');S.h=[];S.sc='cc';S.d=null;render()}
+  return false;
+};
+window.deleteCatalog=async function(id){
+  const r=await api('/concept-catalogs/'+encodeURIComponent(id),{method:'DELETE'});
+  if(r.error){toast(r.error,0)}else{toast('Catálogo eliminado');back()}
+};
+window.deleteItem=async function(id,catId){
+  if(!confirm('¿Eliminar este concepto?'))return;
+  const r=await api('/concept-items/'+id,{method:'DELETE'});
+  if(r.error){toast(r.error,0)}else{toast('Concepto eliminado');S.d={catalog_id:catId};render()}
+};
+
+// ── CREATE CONCEPT ITEM FORM ──
+function scConceptNew(){
+  const catId=S.d?.catalog_id||'';
+  return`<div style="padding:0 16px 80px">
+  <h2 style="font-size:20px;font-weight:800;margin-bottom:4px">Agregar Concepto</h2>
+  <p style="font-size:12px;color:var(--tm);margin-bottom:2px">Catálogo: <strong>${catId}</strong></p>
+  <p style="font-size:11px;color:var(--td);margin-bottom:16px">Define todos los atributos del concepto de trabajo</p>
+  <form onsubmit="return createItem(this)">
+    <input type="hidden" name="catalog_id" value="${catId}">
+
+    <div style="font-size:10px;font-weight:700;color:var(--ac);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px">Identificación</div>
+    <div class="field"><label>No. Partida</label><input class="inp" name="item_no" placeholder="1.1, 2.3, A-01..."></div>
+    <div class="field"><label>Descripción del Concepto *</label><textarea class="inp" name="description" rows="4" required placeholder="Descripción detallada del trabajo o servicio a realizar..."></textarea></div>
+    <div class="field"><label>Tipo de Equipo / Activo</label><input class="inp" name="equip_type" placeholder="Torres de Enfriamiento, Bombas, Motores..."></div>
+
+    <div style="font-size:10px;font-weight:700;color:var(--ac);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;margin-top:20px">Clasificación</div>
+    <div class="field"><label>Tipo de Actividad</label>
+      <select class="inp" name="activity_type">
+        <option value="PM" selected>PM — Preventivo</option><option value="CM">CM — Correctivo</option><option value="PD">PD — Predictivo</option><option value="INS">INS — Inspección</option>
+      </select>
+    </div>
+    <div class="field"><label>Frecuencia</label>
+      <select class="inp" name="frequency">
+        <option value="Mensual" selected>Mensual</option><option value="Bimestral">Bimestral</option><option value="Trimestral">Trimestral</option><option value="Semestral">Semestral</option><option value="Anual">Anual</option><option value="Por Evento">Por Evento</option><option value="Continua">Continua</option>
+      </select>
+    </div>
+
+    <div style="font-size:10px;font-weight:700;color:var(--ac);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;margin-top:20px">Cuantificación</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="field"><label>Unidad de Medida</label>
+        <select class="inp" name="unit">
+          <option value="SER" selected>SER — Servicio</option><option value="PZA">PZA — Pieza</option><option value="HR">HR — Hora</option><option value="MES">MES — Mes</option><option value="VIA">VIA — Visita</option><option value="LOT">LOT — Lote</option><option value="KG">KG</option><option value="LT">LT — Litro</option>
+        </select>
+      </div>
+      <div class="field"><label>Cantidad</label><input class="inp" name="quantity" type="number" step="0.01" min="0" value="1"></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="field"><label>Precio Unitario</label><input class="inp" name="unit_price" type="number" step="0.01" min="0" value="0"></div>
+      <div class="field"><label>Horas MO</label><input class="inp" name="labor_hrs" type="number" step="0.5" min="0" value="0"></div>
+    </div>
+    <div class="field"><label>¿Incluye Materiales?</label>
+      <select class="inp" name="includes_materials"><option value="0" selected>No</option><option value="1">Sí — Materiales incluidos en el precio</option></select>
+    </div>
+
+    <div style="font-size:10px;font-weight:700;color:var(--ac);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;margin-top:20px">Observaciones</div>
+    <div class="field"><label>Notas del Concepto</label><textarea class="inp" name="notes" rows="2" placeholder="Condiciones, especificaciones técnicas, exclusiones..."></textarea></div>
+
+    <div style="display:flex;gap:10px;margin-top:20px">
+      <div onclick="back()" class="btn btn-s" style="flex:1">Cancelar</div>
+      <button type="submit" class="btn btn-p" style="flex:2">${ic('save',14,'#fff')} Agregar Concepto</button>
+    </div>
+  </form></div>`;
+}
+window.createItem=async function(form){
+  const fd=new FormData(form);const d=Object.fromEntries(fd);
+  d.quantity=parseFloat(d.quantity)||1;d.unit_price=parseFloat(d.unit_price)||0;
+  d.labor_hrs=parseFloat(d.labor_hrs)||0;d.includes_materials=parseInt(d.includes_materials)||0;
+  const r=await api('/concept-items',{method:'POST',body:JSON.stringify(d)});
+  if(r.error){toast(r.error,0)}else{toast('Concepto agregado ✓');S.d={catalog_id:d.catalog_id};S.sc='cc-d';render()}
+  return false;
+};
+
+// ══════════════════════════════════════
 // RENDER
 // ══════════════════════════════════════
 async function render(){
   const s=S.sc;
-  const bk=['equip-d','parts-d','pm-d','wo-d','sr-d','emp-d','dept-d','usr-d','wo-new','sr-new','upload','export','pm','wo','sr','emp','dept','usr'];
-  const ti={'equip-d':'Equipo','parts-d':'Parte','pm-d':'PM Template','wo-d':'Orden Trabajo','sr-d':'Solicitud','emp-d':'Empleado','dept-d':'Departamento','usr-d':'Usuario','wo-new':'Nueva OT','sr-new':'Nueva Solicitud','upload':'Cargar Datos','export':'Exportar','equip':'Equipos','parts':'Partes','pm':'PM Templates','wo':'Órdenes Trabajo','sr':'Solicitudes','emp':'Empleados','dept':'Departamentos','usr':'Usuarios'};
+  const bk=['equip-d','parts-d','pm-d','wo-d','sr-d','emp-d','dept-d','usr-d','wo-new','sr-new','upload','export','pm','wo','sr','emp','dept','usr','cc-d','cc-new','ci-new'];
+  const ti={'equip-d':'Equipo','parts-d':'Parte','pm-d':'PM Template','wo-d':'Orden Trabajo','sr-d':'Solicitud','emp-d':'Empleado','dept-d':'Departamento','usr-d':'Usuario','wo-new':'Nueva OT','sr-new':'Nueva Solicitud','upload':'Cargar Datos','export':'Exportar','equip':'Equipos','parts':'Partes','pm':'PM Templates','wo':'Órdenes Trabajo','sr':'Solicitudes','emp':'Empleados','dept':'Departamentos','usr':'Usuarios','cc':'Catálogos de Conceptos','cc-d':S.d?.name||'Detalle Catálogo','cc-new':'Nuevo Catálogo','ci-new':'Agregar Concepto'};
   const hb=bk.includes(s);
 
   const el=document.getElementById('app');
@@ -342,6 +712,10 @@ async function render(){
     case'dept-d':c=scDetail(S.d?.dept_code||'',S.d,F.dept);break;
     case'usr':c=await scList('usr','Usuarios','users',['user_id','name']);break;
     case'usr-d':c=scDetail(S.d?.user_id||'',S.d,F.usr);break;
+    case'cc':c=await scCatalogList();break;
+    case'cc-d':c=await scCatalogDash();break;
+    case'cc-new':c=scCatalogNew();break;
+    case'ci-new':c=scConceptNew();break;
     case'upload':c=scUpload();break;
     case'export':c=scExport();break;
     case'more':c=scMore();break;

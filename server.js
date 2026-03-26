@@ -313,6 +313,46 @@ function initDB() {
       created_at DATETIME DEFAULT CURRENT_TIMESTAMP
     );
 
+    -- ─── CATÁLOGOS DE CONCEPTOS ──────────────────────────
+    CREATE TABLE IF NOT EXISTS concept_catalogs (
+      catalog_id TEXT PRIMARY KEY,
+      name TEXT NOT NULL,
+      client TEXT,
+      project_type TEXT DEFAULT 'Externo',
+      service_type TEXT DEFAULT 'Integral',
+      site_code TEXT DEFAULT '2001',
+      planner TEXT,
+      status TEXT DEFAULT 'Borrador',
+      valid_from TEXT,
+      valid_to TEXT,
+      description TEXT,
+      scope TEXT,
+      notes TEXT,
+      currency TEXT DEFAULT 'MXN',
+      created_by TEXT,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    );
+
+    CREATE TABLE IF NOT EXISTS concept_items (
+      item_id INTEGER PRIMARY KEY AUTOINCREMENT,
+      catalog_id TEXT NOT NULL,
+      item_no TEXT,
+      description TEXT NOT NULL,
+      equip_type TEXT,
+      activity_type TEXT DEFAULT 'PM',
+      unit TEXT DEFAULT 'SER',
+      quantity REAL DEFAULT 1,
+      unit_price REAL DEFAULT 0,
+      frequency TEXT DEFAULT 'Mensual',
+      labor_hrs REAL DEFAULT 0,
+      includes_materials INTEGER DEFAULT 0,
+      notes TEXT,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (catalog_id) REFERENCES concept_catalogs(catalog_id) ON DELETE CASCADE
+    );
+    CREATE INDEX IF NOT EXISTS idx_ci_catalog ON concept_items(catalog_id);
+
     -- ─── UPLOAD LOG ─────────────────────────────────────
     CREATE TABLE IF NOT EXISTS upload_log (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -733,6 +773,177 @@ crudRoutes('users', 'users', 'user_id');
 crudRoutes('workorders', 'work_orders', 'wo_no');
 crudRoutes('service-requests', 'service_requests', 'sr_no');
 
+// ═══════════════════════════════════════════════════════════
+// CATÁLOGOS DE CONCEPTOS — Custom endpoints
+// ═══════════════════════════════════════════════════════════
+
+// LIST catalogs with summary
+app.get('/api/concept-catalogs', (req, res) => {
+  const { search, limit = 50, offset = 0, status } = req.query;
+  let where = [];
+  let params = [];
+  if (search) {
+    where.push('(cc.catalog_id LIKE ? OR cc.name LIKE ? OR cc.client LIKE ? OR cc.description LIKE ?)');
+    params.push(`%${search}%`, `%${search}%`, `%${search}%`, `%${search}%`);
+  }
+  if (status) { where.push('cc.status = ?'); params.push(status); }
+  const wc = where.length ? `WHERE ${where.join(' AND ')}` : '';
+  const countRow = db.prepare(`SELECT COUNT(*) as total FROM concept_catalogs cc ${wc}`).get(...params);
+  const rows = db.prepare(`
+    SELECT cc.*,
+      COUNT(ci.item_id) as item_count,
+      COALESCE(SUM(ci.quantity * ci.unit_price), 0) as total_value,
+      COALESCE(SUM(ci.labor_hrs * ci.quantity), 0) as total_labor_hrs
+    FROM concept_catalogs cc
+    LEFT JOIN concept_items ci ON ci.catalog_id = cc.catalog_id
+    ${wc}
+    GROUP BY cc.catalog_id
+    ORDER BY cc.updated_at DESC
+    LIMIT ? OFFSET ?
+  `).all(...params, Number(limit), Number(offset));
+  res.json({ total: countRow.total, rows, limit: Number(limit), offset: Number(offset) });
+});
+
+// GET single catalog with all items and stats
+app.get('/api/concept-catalogs/:id', (req, res) => {
+  const catalog = db.prepare('SELECT * FROM concept_catalogs WHERE catalog_id = ?').get(req.params.id);
+  if (!catalog) return res.status(404).json({ error: 'Catálogo no encontrado' });
+  const items = db.prepare('SELECT * FROM concept_items WHERE catalog_id = ? ORDER BY item_no, item_id').all(req.params.id);
+  const stats = db.prepare(`
+    SELECT
+      COUNT(*) as item_count,
+      COALESCE(SUM(quantity * unit_price), 0) as total_value,
+      COALESCE(SUM(labor_hrs * quantity), 0) as total_labor_hrs,
+      SUM(CASE WHEN activity_type='PM' THEN 1 ELSE 0 END) as pm_count,
+      SUM(CASE WHEN activity_type='CM' THEN 1 ELSE 0 END) as cm_count,
+      SUM(CASE WHEN activity_type='PD' THEN 1 ELSE 0 END) as pd_count,
+      SUM(CASE WHEN includes_materials=1 THEN 1 ELSE 0 END) as with_materials
+    FROM concept_items WHERE catalog_id = ?
+  `).get(req.params.id);
+  res.json({ ...catalog, items, stats });
+});
+
+// CREATE catalog
+app.post('/api/concept-catalogs', (req, res) => {
+  const d = { ...req.body, updated_at: new Date().toISOString() };
+  const cols = Object.keys(d);
+  try {
+    db.prepare(`INSERT INTO concept_catalogs (${cols.join(',')}) VALUES (${cols.map(()=>'?').join(',')})`).run(...Object.values(d));
+    res.json({ success: true, catalog_id: d.catalog_id });
+  } catch(e) { res.status(400).json({ error: e.message }); }
+});
+
+// UPDATE catalog
+app.put('/api/concept-catalogs/:id', (req, res) => {
+  const d = { ...req.body, updated_at: new Date().toISOString() };
+  const sets = Object.keys(d).map(k => `${k} = ?`);
+  try {
+    db.prepare(`UPDATE concept_catalogs SET ${sets.join(',')} WHERE catalog_id = ?`).run(...Object.values(d), req.params.id);
+    res.json({ success: true });
+  } catch(e) { res.status(400).json({ error: e.message }); }
+});
+
+// DELETE catalog (cascades to items)
+app.delete('/api/concept-catalogs/:id', (req, res) => {
+  try {
+    db.prepare('DELETE FROM concept_catalogs WHERE catalog_id = ?').run(req.params.id);
+    res.json({ success: true });
+  } catch(e) { res.status(400).json({ error: e.message }); }
+});
+
+// CREATE concept item
+app.post('/api/concept-items', (req, res) => {
+  const d = req.body;
+  const cols = Object.keys(d);
+  try {
+    const r = db.prepare(`INSERT INTO concept_items (${cols.join(',')}) VALUES (${cols.map(()=>'?').join(',')})`).run(...Object.values(d));
+    // update catalog updated_at
+    db.prepare('UPDATE concept_catalogs SET updated_at = ? WHERE catalog_id = ?').run(new Date().toISOString(), d.catalog_id);
+    res.json({ success: true, item_id: r.lastInsertRowid });
+  } catch(e) { res.status(400).json({ error: e.message }); }
+});
+
+// UPDATE concept item
+app.put('/api/concept-items/:id', (req, res) => {
+  const d = req.body;
+  const sets = Object.keys(d).map(k => `${k} = ?`);
+  try {
+    db.prepare(`UPDATE concept_items SET ${sets.join(',')} WHERE item_id = ?`).run(...Object.values(d), req.params.id);
+    if (d.catalog_id) db.prepare('UPDATE concept_catalogs SET updated_at = ? WHERE catalog_id = ?').run(new Date().toISOString(), d.catalog_id);
+    res.json({ success: true });
+  } catch(e) { res.status(400).json({ error: e.message }); }
+});
+
+// DELETE concept item
+app.delete('/api/concept-items/:id', (req, res) => {
+  try {
+    const item = db.prepare('SELECT catalog_id FROM concept_items WHERE item_id = ?').get(req.params.id);
+    db.prepare('DELETE FROM concept_items WHERE item_id = ?').run(req.params.id);
+    if (item) db.prepare('UPDATE concept_catalogs SET updated_at = ? WHERE catalog_id = ?').run(new Date().toISOString(), item.catalog_id);
+    res.json({ success: true });
+  } catch(e) { res.status(400).json({ error: e.message }); }
+});
+
+// EXPORT catalog to Excel
+app.get('/api/export/concept-catalog/:id', (req, res) => {
+  const catalog = db.prepare('SELECT * FROM concept_catalogs WHERE catalog_id = ?').get(req.params.id);
+  if (!catalog) return res.status(404).json({ error: 'No encontrado' });
+  const items = db.prepare('SELECT * FROM concept_items WHERE catalog_id = ? ORDER BY item_no, item_id').all(req.params.id);
+
+  const wb = XLSX.utils.book_new();
+
+  // Sheet 1: Catalog info
+  const infoRows = [
+    ['Campo', 'Valor'],
+    ['No. Catálogo', catalog.catalog_id],
+    ['Nombre del Proyecto', catalog.name],
+    ['Cliente / Contrato', catalog.client || ''],
+    ['Tipo de Proyecto', catalog.project_type || ''],
+    ['Tipo de Servicio', catalog.service_type || ''],
+    ['Planeador Responsable', catalog.planner || ''],
+    ['Estado', catalog.status || ''],
+    ['Vigencia Inicio', catalog.valid_from || ''],
+    ['Vigencia Fin', catalog.valid_to || ''],
+    ['Sitio', catalog.site_code || ''],
+    ['Moneda', catalog.currency || 'MXN'],
+    ['Descripción', catalog.description || ''],
+    ['Alcance', catalog.scope || ''],
+    ['Observaciones', catalog.notes || ''],
+    ['Creado por', catalog.created_by || ''],
+    ['Fecha Creación', catalog.created_at || ''],
+    ['Última Actualización', catalog.updated_at || ''],
+  ];
+  const wsInfo = XLSX.utils.aoa_to_sheet(infoRows);
+  XLSX.utils.book_append_sheet(wb, wsInfo, 'Datos del Catálogo');
+
+  // Sheet 2: Concept items with totals
+  const itemsData = items.map(i => ({
+    'No. Partida': i.item_no || '',
+    'Descripción del Concepto': i.description,
+    'Tipo de Equipo': i.equip_type || '',
+    'Tipo de Actividad': i.activity_type || '',
+    'Unidad de Medida': i.unit || '',
+    'Cantidad': i.quantity || 0,
+    'Precio Unitario': i.unit_price || 0,
+    'Subtotal': (i.quantity || 0) * (i.unit_price || 0),
+    'Frecuencia': i.frequency || '',
+    'Horas MO': i.labor_hrs || 0,
+    'Total Hrs MO': (i.quantity || 0) * (i.labor_hrs || 0),
+    'Incluye Materiales': i.includes_materials ? 'Sí' : 'No',
+    'Notas': i.notes || '',
+  }));
+  if (itemsData.length) {
+    const wsItems = XLSX.utils.json_to_sheet(itemsData);
+    XLSX.utils.book_append_sheet(wb, wsItems, 'Conceptos');
+  }
+
+  const buf = XLSX.write(wb, { type: 'buffer', bookType: 'xlsx' });
+  const safeName = (catalog.name || catalog.catalog_id).replace(/[^a-zA-Z0-9_\-]/g, '_').slice(0, 40);
+  res.setHeader('Content-Disposition', `attachment; filename=catalogo_${safeName}.xlsx`);
+  res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+  res.send(buf);
+});
+
 // ─── DASHBOARD STATS ────────────────────────────────────
 app.get('/api/dashboard', (req, res) => {
   const stats = {
@@ -761,6 +972,10 @@ app.get('/api/dashboard', (req, res) => {
     workOrders: {
       total: db.prepare('SELECT COUNT(*) as c FROM work_orders').get().c,
       byStatus: db.prepare("SELECT status, COUNT(*) as c FROM work_orders GROUP BY status").all(),
+    },
+    conceptCatalogs: {
+      total: db.prepare('SELECT COUNT(*) as c FROM concept_catalogs').get().c,
+      active: db.prepare("SELECT COUNT(*) as c FROM concept_catalogs WHERE status IN ('Activo','Aprobado','Vigente')").get().c,
     },
     uploads: db.prepare('SELECT * FROM upload_log ORDER BY uploaded_at DESC LIMIT 5').all(),
   };
